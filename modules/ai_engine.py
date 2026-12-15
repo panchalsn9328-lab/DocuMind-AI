@@ -12,11 +12,22 @@ class AIEngine:
 
     def __init__(self):
         api_key = os.getenv("GEMINI_API_KEY")
-        self.model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
+
+        if not api_key:
+            try:
+                import streamlit as st
+                api_key = st.secrets.get("GEMINI_API_KEY")
+            except Exception:
+                api_key = None
+
+        self.model = os.getenv(
+            "GEMINI_MODEL",
+            "gemini-3.5-flash-lite"
+        )
 
         if not api_key:
             raise ValueError(
-                "Gemini API key is missing. Add GEMINI_API_KEY to your local .env file."
+                "Gemini API key is missing. Configure GEMINI_API_KEY."
             )
 
         self.client = genai.Client(api_key=api_key)
